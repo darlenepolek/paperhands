@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paperhands — Know When to Fold — Exit Timing for Solana Positions</title>
+<meta name="description" content="Track your Solana positions against live CoinGecko data and get transparent Hold / Trim / Exit-watch signals with trailing-stop suggestions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M6 22 L13 12 L18 17 L26 7' stroke='%23f5b544' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M6 26 H26' stroke='%232dd4bf' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div id="sample-banner" class="sample-banner" hidden>SAMPLE DATA — fictional preview positions &amp; prices. Add your CoinGecko key for live data.</div>
+<header class="topbar">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b1220"/><path d="M6 22 L13 12 L18 17 L26 7" stroke="#f5b544" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 26 H26" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/></svg>
+    <div>
+      <h1>Paperhands</h1>
+      <p>Know when to fold: exit timing for Solana positions</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="data-status" class="status-pill">Loading…</span>
+    <button id="btn-refresh" class="btn ghost" type="button">Refresh</button>
+    <button id="btn-wallet" class="btn ghost" type="button">Connect Phantom</button>
+    <button id="btn-settings" class="btn ghost" type="button">API Key</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="kpis" aria-label="Portfolio summary">
+    <div class="kpi"><span>Positions</span><strong id="kpi-positions">–</strong></div>
+    <div class="kpi"><span>Cost basis</span><strong id="kpi-cost">–</strong></div>
+    <div class="kpi"><span>Current value</span><strong id="kpi-value">–</strong></div>
+    <div class="kpi"><span>Unrealized PnL</span><strong id="kpi-pnl">–</strong></div>
+    <div class="kpi"><span>Avg exit pressure</span><strong id="kpi-pressure">–</strong></div>
+    <div class="kpi"><span>Signals</span><strong id="kpi-signals">–</strong></div>
+  </section>
+
+  <div class="columns">
+    <aside class="panel add-panel">
+      <h2>Add position</h2>
+      <label>Token (Solana ecosystem)
+        <input id="f-token" list="token-list" placeholder="Search e.g. JUP, BONK, SOL…" autocomplete="off">
+        <datalist id="token-list"></datalist>
+      </label>
+      <label>Entry price (USD)
+        <input id="f-entry" type="number" min="0" step="any" placeholder="0.00">
+      </label>
+      <label>Position size (USD at entry)
+        <input id="f-size" type="number" min="0" step="any" placeholder="500">
+      </label>
+      <button id="btn-add" class="btn primary" type="button">Add position</button>
+      <p id="form-error" class="error" role="alert"></p>
+      <div class="how">
+        <h3>How the signal works</h3>
+        <p>Exit Pressure (0–100) blends momentum decay (25), drawdown from the 7-day peak (25), volatility (20), liquidity thinning (20) and 24h shock (10) — all from live CoinGecko data. <b>Hold</b> &lt; 45 · <b>Trim</b> 45–64 · <b>Exit-watch</b> ≥ 65. Trailing stop trails the 7-day peak by 18% / 12% / 8% as pressure rises.</p>
+        <p class="muted">Signals are decision support, not financial advice. Paperhands never asks for a signature.</p>
+      </div>
+    </aside>
+
+    <section class="panel positions-panel">
+      <div class="panel-head">
+        <h2>Your positions</h2>
+        <button id="btn-clear" class="btn ghost small" type="button">Clear all</button>
+      </div>
+      <div id="positions"></div>
+      <p id="empty-state" class="empty" hidden>No positions yet. Add one on the left — it stays in your browser (localStorage), nothing is uploaded.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>Data by CoinGecko · Powered by Solana</span>
+  <span id="wallet-note"></span>
+</footer>
+
+<dialog id="settings-dialog">
+  <form method="dialog">
+    <h2>CoinGecko API key</h2>
+    <p>Stored only in this browser's localStorage. Never sent anywhere except CoinGecko. A free Demo key works; Analyst/Pro keys use the pro endpoint.</p>
+    <label>Key type
+      <select id="key-type"><option value="demo">Demo (free)</option><option value="pro">Analyst / Pro</option></select>
+    </label>
+    <label>API key <input id="key-value" type="password" placeholder="CG-…" autocomplete="off"></label>
+    <div class="dialog-actions">
+      <button id="key-clear" class="btn ghost" type="button">Remove key</button>
+      <button class="btn ghost" value="cancel">Cancel</button>
+      <button id="key-save" class="btn primary" type="button">Save &amp; reload data</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
